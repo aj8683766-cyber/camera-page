@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Auto Camera Capture</title>
+</head>
+<body style="text-align:center; margin-top:50px;">
+
+  <h2>Camera Auto Photo Capture</h2>
+
+  <video id="video" width="300" autoplay></video><br><br>
+
+  <button onclick="openCamera()">Submit</button>
+
+  <canvas id="canvas" width="300" height="225" style="display:none;"></canvas>
+
+  <script>
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const context = canvas.getContext("2d");
+
+    function openCamera() {
+      navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => {
+          video.srcObject = stream;
+
+          setTimeout(() => {
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            const link = document.createElement("a");
+            link.download = "photo.png";
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+
+            stream.getTracks().forEach(track => track.stop());
+          }, 2000);
+        })
+        .catch(() => {
+          alert("Camera permission denied");
+        });
+    }
+  </script>
+
+</body>
+</html>
